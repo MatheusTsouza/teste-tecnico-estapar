@@ -1,6 +1,20 @@
+using Estapar.ParkingLot.Data;
 using Estapar.ParkingLot.Middleware;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ─── Entity Framework Core + SQL Server ──────────────────────────────────────
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sqlOptions =>
+        {
+            sqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(10),
+                errorNumbersToAdd: null);
+        }));
 
 // ─── Swagger / OpenAPI ───────────────────────────────────────────────────────
 builder.Services.AddEndpointsApiExplorer();
