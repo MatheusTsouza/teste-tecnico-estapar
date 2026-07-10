@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: estapar-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=Your_Strong_Password123
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Estapar.ParkingLot/Dockerfile
+    container_name: estapar-api
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=EstaparParkingLot;User Id=sa;Password=Your_Strong_Password123;TrustServerCertificate=true
+      - Simulator__BaseUrl=https://localhost:5001
+    depends_on:
+      - sqlserver
+
+volumes:
+  sqlserver-data:

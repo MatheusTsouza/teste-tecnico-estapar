@@ -1,0 +1,49 @@
+using Estapar.ParkingLot.Middleware;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ─── Swagger / OpenAPI ───────────────────────────────────────────────────────
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "Estapar Parking Lot API",
+        Version = "v1",
+        Description = "API para gerenciamento de estacionamento — controle de vagas, entrada/saída de veículos e cálculo de receita."
+    });
+});
+
+// ─── Controllers ─────────────────────────────────────────────────────────────
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.SnakeCaseLower;
+    });
+
+// ─── HttpClient para buscar configuração da garagem ──────────────────────────
+builder.Services.AddHttpClient("GarageSimulator", client =>
+{
+    var baseUrl = builder.Configuration["Simulator:BaseUrl"]
+        ?? throw new InvalidOperationException("Simulator:BaseUrl não configurado em appsettings.json");
+
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+var app = builder.Build();
+
+// ─── Middleware de tratamento global de exceções ─────────────────────────────
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+// ─── Swagger (disponível em todos os ambientes para o teste) ─────────────────
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Estapar Parking Lot API v1");
+    options.RoutePrefix = "swagger";
+});
+
+app.MapControllers();
+
+app.Run();
