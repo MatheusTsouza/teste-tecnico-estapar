@@ -1,5 +1,7 @@
 using Estapar.ParkingLot.Data;
 using Estapar.ParkingLot.Middleware;
+using Estapar.ParkingLot.Services;
+using Estapar.ParkingLot.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,6 +46,12 @@ builder.Services.AddHttpClient("GarageSimulator", client =>
     client.BaseAddress = new Uri(baseUrl);
     client.Timeout = TimeSpan.FromSeconds(30);
 });
+
+// ─── Services (Service Layer) ────────────────────────────────────────────────
+builder.Services.AddScoped<IGarageService, GarageService>();
+
+// ─── HostedService: Inicialização da garagem ao startup ──────────────────────
+builder.Services.AddHostedService<GarageInitializationService>();
 
 var app = builder.Build();
 
