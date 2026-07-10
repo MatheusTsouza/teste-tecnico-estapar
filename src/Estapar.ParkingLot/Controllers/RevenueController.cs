@@ -27,6 +27,7 @@ public class RevenueController : ControllerBase
     /// <param name="date">Data no formato yyyy-MM-dd</param>
     /// <param name="sector">Nome do setor (ex: "A")</param>
     /// <param name="bodyRequest">Opcional: Payload JSON (caso o simulador envie via Body)</param>
+    /// <param name="cancellationToken">Cancellation Token para controle de cancelamentos.</param>
     /// <returns>Objeto contendo amount, currency e timestamp</returns>
     [HttpGet]
     [ProducesResponseType(typeof(RevenueResponse), StatusCodes.Status200OK)]

@@ -28,6 +28,10 @@ builder.Services.AddSwaggerGen(options =>
         Version = "v1",
         Description = "API para gerenciamento de estacionamento — controle de vagas, entrada/saída de veículos e cálculo de receita."
     });
+
+    // Configurando Swagger para ler os comentários XML (adiciona descrições ricas na UI)
+    var xmlFilename = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFilename));
 });
 
 // ─── Controllers ─────────────────────────────────────────────────────────────

@@ -31,6 +31,7 @@ public class WebhookController : ControllerBase
     /// Recebe eventos de veículos: ENTRY, PARKED e EXIT.
     /// </summary>
     /// <param name="eventDto">Payload do evento do simulador.</param>
+    /// <param name="cancellationToken">Cancellation Token para controle de cancelamentos.</param>
     /// <returns>HTTP 200 em caso de sucesso.</returns>
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK)]
