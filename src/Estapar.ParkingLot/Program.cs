@@ -49,6 +49,8 @@ builder.Services.AddHttpClient("GarageSimulator", client =>
 
 // ─── Services (Service Layer) ────────────────────────────────────────────────
 builder.Services.AddScoped<IGarageService, GarageService>();
+builder.Services.AddScoped<IPricingService, PricingService>();
+builder.Services.AddScoped<IParkingService, ParkingService>();
 
 // ─── HostedService: Inicialização da garagem ao startup ──────────────────────
 builder.Services.AddHostedService<GarageInitializationService>();
