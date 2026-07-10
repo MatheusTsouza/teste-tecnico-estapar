@@ -1,0 +1,43 @@
+@baseUrl = https://localhost:5001
+
+### Entrada de Veículo (ENTRY)
+# Simula a chegada do veículo. A API calculará o preço dinâmico e designará um setor.
+POST {{baseUrl}}/webhook
+Content-Type: application/json
+
+{
+  "license_plate": "ABC1234",
+  "event_type": "ENTRY",
+  "entry_time": "2025-01-01T12:00:00Z"
+}
+
+
+### Veículo Estacionado (PARKED)
+# Simula a parada na vaga. A API usará as coordenadas para encontrar a vaga disponível mais próxima no setor alocado.
+POST {{baseUrl}}/webhook
+Content-Type: application/json
+
+{
+  "license_plate": "ABC1234",
+  "event_type": "PARKED",
+  "lat": -23.561684,
+  "lng": -46.655981
+}
+
+
+### Saída de Veículo (EXIT)
+# Simula a saída. A API finaliza a sessão e calcula o tempo total com base nas regras de negócio.
+POST {{baseUrl}}/webhook
+Content-Type: application/json
+
+{
+  "license_plate": "ABC1234",
+  "event_type": "EXIT",
+  "exit_time": "2025-01-01T13:15:00Z"
+}
+
+
+### Consulta de Faturamento (REVENUE)
+# Recupera o faturamento do setor em uma data específica.
+GET {{baseUrl}}/revenue?date=2025-01-01&sector=A
+Accept: application/json
