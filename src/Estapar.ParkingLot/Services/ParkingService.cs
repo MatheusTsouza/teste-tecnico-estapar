@@ -214,4 +214,38 @@ public class ParkingService : IParkingService
             "EXIT: Veículo {Plate} saiu. Tempo: {Duration:hh\\:mm}. Valor cobrado: R${Amount:F2}.",
             eventDto.LicensePlate, duration, amount);
     }
+
+    /// <summary>
+    /// Calcula a receita total de um setor em uma data específica.
+    /// Utiliza o índice IX_ParkingSessions_SectorId_ExitTime para eficiência.
+    /// </summary>
+    public async Task<RevenueResponse> CalculateRevenueAsync(RevenueRequest request, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(request.Sector))
+            throw new ArgumentException("O setor é obrigatório para consulta de receita.");
+
+        if (!DateTime.TryParse(request.Date, out var date))
+            throw new ArgumentException("Formato de data inválido. Use AAAA-MM-DD.");
+
+        var sector = await _context.Sectors
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Name == request.Sector, cancellationToken);
+
+        if (sector is null)
+            throw new KeyNotFoundException($"Setor '{request.Sector}' não encontrado.");
+
+        var nextDay = date.AddDays(1);
+
+        var amount = await _context.ParkingSessions
+            .AsNoTracking()
+            .Where(p => p.SectorId == sector.Id && p.ExitTime >= date && p.ExitTime < nextDay)
+            .SumAsync(p => p.AmountCharged ?? 0m, cancellationToken);
+
+        return new RevenueResponse
+        {
+            Amount = amount,
+            Currency = "BRL",
+            Timestamp = DateTime.UtcNow // Use UTC time explicitly
+        };
+    }
 }

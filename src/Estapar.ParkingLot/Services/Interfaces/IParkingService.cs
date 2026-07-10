@@ -11,4 +11,5 @@ public interface IParkingService
     Task HandleEntryAsync(WebhookEventDto eventDto, CancellationToken cancellationToken = default);
     Task HandleParkedAsync(WebhookEventDto eventDto, CancellationToken cancellationToken = default);
     Task HandleExitAsync(WebhookEventDto eventDto, CancellationToken cancellationToken = default);
+    Task<RevenueResponse> CalculateRevenueAsync(RevenueRequest request, CancellationToken cancellationToken = default);
 }
